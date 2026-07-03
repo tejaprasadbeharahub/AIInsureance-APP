@@ -54,13 +54,9 @@ class Settings:
     SUPABASE_ANON_KEY: str = _get_env("SUPABASE_ANON_KEY")
     SUPABASE_STORAGE_BUCKET: str = os.getenv("SUPABASE_STORAGE_BUCKET", "claim-photos")
 
-    # SMTP (optional) for sending generated claim emails
-    SMTP_HOST: str = os.getenv("SMTP_HOST", "").strip()
-    SMTP_PORT: int = int(os.getenv("SMTP_PORT", "587"))
-    SMTP_USERNAME: str = os.getenv("SMTP_USERNAME", "").strip()
-    SMTP_PASSWORD: str = os.getenv("SMTP_PASSWORD", "").strip()
-    SMTP_FROM_EMAIL: str = os.getenv("SMTP_FROM_EMAIL", "").strip()
-    SMTP_USE_TLS: bool = os.getenv("SMTP_USE_TLS", "true").strip().lower() in {"1", "true", "yes", "on"}
+    # Resend email delivery service (https://resend.com)
+    RESEND_API_KEY: str = os.getenv("RESEND_API_KEY", "").strip()
+    RESEND_FROM_EMAIL: str = os.getenv("RESEND_FROM_EMAIL", "").strip()
 
     def __init__(self):
         """Validate required settings on initialization."""

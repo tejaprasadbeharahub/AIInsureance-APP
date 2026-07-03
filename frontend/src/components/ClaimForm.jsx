@@ -7,7 +7,7 @@ export default function ClaimForm({ onClaimSubmitted }) {
     policy_number: 'POL-001',
     claimant_name: '',
     claimant_email: '',
-    incident_type: 'collision',
+    incident_type: 'comprehensive',
     incident_description: '',
     photo_files: []
   })
@@ -53,7 +53,7 @@ export default function ClaimForm({ onClaimSubmitted }) {
         policy_number: 'POL-001',
         claimant_name: '',
         claimant_email: '',
-        incident_type: 'collision',
+        incident_type: 'comprehensive',
         incident_description: '',
         photo_files: []
       })
@@ -124,12 +124,12 @@ export default function ClaimForm({ onClaimSubmitted }) {
           className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
           required
         >
+          <option value="comprehensive">Comprehensive</option>
           <option value="collision">Collision</option>
-          <option value="theft">Theft</option>
+          <option value="third-party">Third-party</option>
           <option value="fire">Fire</option>
-          <option value="weather">Weather</option>
-          <option value="vandalism">Vandalism</option>
         </select>
+        <p className="text-xs text-gray-500 mt-1">Match incident type to your test policy coverage when possible.</p>
       </div>
 
       <div>

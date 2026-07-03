@@ -2,15 +2,17 @@
 import logging
 import re
 import uuid
-import smtplib
 from datetime import datetime
-from email.message import EmailMessage
 from fastapi import APIRouter, HTTPException, Request, UploadFile
 from pydantic import ValidationError
 from supabase import create_client
 from app.models import ClaimSubmissionRequest, ClaimResultResponse, ClaimsHistoryResponse
 from app.config import settings
 from app.agents.pipeline import pipeline
+from app.services.email_service import EmailService
+
+# Module-level email service instance
+_email_service = EmailService(settings)
 
 logger = logging.getLogger(__name__)
 
@@ -60,31 +62,8 @@ def _build_claim_response(claim: dict) -> ClaimResultResponse:
 
 
 def _send_claim_email(recipient_email: str, subject: str, body: str) -> bool:
-    """Send claim decision email using SMTP only."""
-    if not recipient_email or not body:
-        return False
-
-    if not settings.SMTP_HOST or not settings.SMTP_FROM_EMAIL:
-        logger.info("SMTP not configured; skipping outbound claim email")
-        return False
-
-    try:
-        message = EmailMessage()
-        message["From"] = settings.SMTP_FROM_EMAIL
-        message["To"] = recipient_email
-        message["Subject"] = subject
-        message.set_content(body)
-
-        with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=15) as smtp:
-            if settings.SMTP_USE_TLS:
-                smtp.starttls()
-            if settings.SMTP_USERNAME and settings.SMTP_PASSWORD:
-                smtp.login(settings.SMTP_USERNAME, settings.SMTP_PASSWORD)
-            smtp.send_message(message)
-        return True
-    except Exception as smtp_error:
-        logger.error(f"Failed to send claim email to {recipient_email}: {smtp_error}")
-        return False
+    """Send claim decision email via the Python email service."""
+    return _email_service.send(to=recipient_email, subject=subject, body=body)
 
 
 def _safe_filename(filename: str) -> str:
